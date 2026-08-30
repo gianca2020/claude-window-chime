@@ -1,0 +1,33 @@
+{
+  "name": "claude-window-chime",
+  "version": "0.1.0",
+  "description": "Per-window notification sounds for Claude Code — a different chime per project so you know by ear which session just finished.",
+  "type": "commonjs",
+  "bin": {
+    "notif-chime": "bin/notif-cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "hooks",
+    "notification",
+    "sound",
+    "cli",
+    "afplay"
+  ],
+  "license": "MIT",
+  "author": "gianca2020",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "skills",
+    "sounds",
+    "install.sh"
+  ]
+}
