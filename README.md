@@ -63,6 +63,21 @@ Run these inside a Claude Code chat (or swap `/notif` for `notif` in a terminal)
 Typical setup: open each project in its own window and run `/notif <sound>` once
 per window. Done.
 
+### Prefer arrow keys? (`notif pick`)
+
+The `/notif` slash command takes the sound name directly (fast once you know
+them). If you'd rather **scroll and preview**, use the interactive picker — but it
+must run in a **terminal tab**, *not* inside the Claude chat. (A slash command
+runs once and prints text; it can't capture live keystrokes, so arrow-key
+selection is only possible at a real shell prompt.)
+
+```bash
+notif pick     # ↑/↓ to move (previews as you highlight) · Enter to select · q to quit
+```
+
+`install.sh` links a `notif` command into your PATH for this. It binds the chosen
+sound to the current directory's window.
+
 ## Adding your own sounds
 
 Use **mp3 / wav / aiff / m4a** (not `.mp4` — that's video). Either:
@@ -73,8 +88,9 @@ Use **mp3 / wav / aiff / m4a** (not `.mp4` — that's video). Either:
 ## Uninstall
 
 Remove the `Stop` hook and the `Bash(node .../notif-cli.js:*)` entry from
-`~/.claude/settings.json` (or restore `settings.json.bak`), then delete
-`~/.claude/notif-sounds/` and `~/.claude/skills/notif/`.
+`~/.claude/settings.json` (or restore `settings.json.bak`), delete
+`~/.claude/notif-sounds/` and `~/.claude/skills/notif/`, and remove the `notif`
+symlink: `rm "$(command -v notif)"`.
 
 ## Notes & limitations
 
