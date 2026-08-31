@@ -34,6 +34,19 @@ fi
 # 3. Render the /notif skill with the absolute CLI path (no ~ ambiguity)
 sed "s#__NOTIF_CLI__#$NOTIF_CLI#g" "$SCRIPT_DIR/skills/notif/SKILL.md" > "$SKILL_DIR/SKILL.md"
 
+# 3b. Link a `notif` terminal command (needed for the interactive `notif pick`)
+NOTIF_BIN=""
+for d in ${NOTIF_LINK_DIR:-/opt/homebrew/bin /usr/local/bin}; do
+  if [ -d "$d" ] && [ -w "$d" ]; then NOTIF_BIN="$d"; break; fi
+done
+if [ -n "$NOTIF_BIN" ]; then
+  ln -sf "$NOTIF_CLI" "$NOTIF_BIN/notif"
+  echo "Linked 'notif' command → $NOTIF_BIN/notif"
+else
+  echo "No writable bin dir on PATH. To use 'notif' in your terminal, add this alias to ~/.zshrc:"
+  echo "  alias notif='node $NOTIF_CLI'"
+fi
+
 # 4. Create a starter config.json (from any sample sounds) if none exists
 node - "$TARGET" <<'NODE'
 const fs = require('fs'), path = require('path');
@@ -96,6 +109,7 @@ Next steps:
   2. Add your own sound:     /notif add zelda ~/Downloads/zelda.mp3
   3. In each window/project:  /notif <nickname>     (e.g. /notif chime)
   4. See everything:          /notif list
+  5. Prefer arrow keys?       run 'notif pick' in a terminal tab (not inside Claude)
 
 Sample sounds already available: chime, blip, knock, chirp
 EOF

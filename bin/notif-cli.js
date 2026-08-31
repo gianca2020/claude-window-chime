@@ -25,11 +25,12 @@ const os = require('node:os');
 const path = require('node:path');
 const config = require('../lib/config.js');
 const player = require('../lib/player.js');
+const picker = require('../lib/picker.js');
 
 const AUDIO_EXTS = new Set(['.mp3', '.wav', '.aiff', '.aif', '.m4a', '.caf', '.aac', '.flac']);
 const KNOWN = new Set([
   'set', 'list', 'ls', 'add', 'rename', 'mv', 'unset', 'default',
-  'on', 'off', 'play', 'help', '--help', '-h',
+  'on', 'off', 'play', 'pick', 'help', '--help', '-h',
 ]);
 
 function expandHome(p) {
@@ -42,6 +43,7 @@ function printHelp() {
   console.log(`claude-window-chime — per-window notification sounds
 
   notif <nickname>          bind THIS window to a sound
+  notif pick                interactive picker (arrow keys; terminal only)
   notif list                show sounds, window bindings, and this window
   notif add <nick> <file>   import a sound file and name it
   notif rename <old> <new>  rename a sound
@@ -194,6 +196,39 @@ function main() {
       return 0;
     }
 
+    case 'pick': {
+      const entries = Object.entries(cfg.sounds || {});
+      if (!entries.length) {
+        console.error('No sounds yet. Import one first:  notif add <name> <file>');
+        return 1;
+      }
+      const here = config.normalizeCwd(process.cwd());
+      const currentNick = (cfg.windows && cfg.windows[here]) || cfg.default;
+      const items = entries.map(([label, rel]) => ({
+        label,
+        file: path.isAbsolute(rel) ? rel : path.join(base, rel),
+      }));
+      const startIndex = Math.max(0, items.findIndex((it) => it.label === currentNick));
+      console.log(`Pick a sound for this window (${path.basename(process.cwd())})  ↑/↓ move · Enter select · q quit`);
+      picker
+        .runPicker(items, { startIndex })
+        .then((res) => {
+          if (res.status === 'selected' && res.selection) {
+            config.setWindow(cfg, process.cwd(), res.selection.label);
+            config.save(base, cfg);
+            console.log(`✓ This window (${path.basename(process.cwd())}) → ${res.selection.label}`);
+            process.exit(0);
+          }
+          console.log('Cancelled — no change.');
+          process.exit(res.code || 0);
+        })
+        .catch((err) => {
+          console.error(err.message);
+          process.exit(1);
+        });
+      return undefined; // async: this branch exits on its own
+    }
+
     case 'play': {
       const here = config.normalizeCwd(process.cwd());
       const nick = params[0] || (cfg.windows && cfg.windows[here]) || cfg.default;
@@ -218,4 +253,5 @@ function main() {
   }
 }
 
-process.exit(main());
+const code = main();
+if (code !== undefined) process.exit(code);
