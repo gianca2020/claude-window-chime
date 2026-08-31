@@ -1,0 +1,34 @@
+{
+  "name": "claude-window-chime",
+  "displayName": "Claude Window Chime",
+  "description": "Pick a per-window notification sound for Claude Code — a native quick-pick showing all your sounds, with live preview.",
+  "version": "1.0.0",
+  "publisher": "gianca2020",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gianca2020/claude-window-chime"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:claudeWindowChime.pickSound"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeWindowChime.pickSound",
+        "title": "Pick Sound for This Window",
+        "category": "Claude Chime"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "claudeWindowChime.pickSound",
+        "key": "ctrl+k ctrl+n",
+        "mac": "cmd+k cmd+n"
+      }
+    ]
+  }
+}
