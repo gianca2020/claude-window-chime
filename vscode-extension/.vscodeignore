@@ -1,0 +1,4 @@
+test/**
+**/*.test.js
+.vscode/**
+install-extension.sh
