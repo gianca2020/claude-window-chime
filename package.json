@@ -1,6 +1,6 @@
 {
   "name": "claude-window-chime",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Per-window notification sounds for Claude Code — a different chime per project so you know by ear which session just finished.",
   "type": "commonjs",
   "bin": {
